@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Manager PRO</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+/* Miglioramenti touch-friendly */
+input, select, button {
+  font-size: 1rem;
+  min-height: 3rem;
+}
+button {
+  touch-action: manipulation;
+}
+</style>
+</head>
+<body class="bg-black text-yellow-400 p-5 font-sans">
+
+<div class="flex flex-col sm:flex-row justify-between items-center mb-4 gap-2">
+  <div class="flex gap-2 flex-wrap">
+    <button onclick="goHome()" class="bg-yellow-400 text-black px-4 py-3 rounded hover:bg-yellow-300 transition w-full sm:w-auto">Home</button>
+    <button onclick="goBack()" class="bg-yellow-300 text-black px-4 py-3 rounded hover:bg-yellow-200 transition w-full sm:w-auto">Indietro</button>
+  </div>
+  <div class="relative text-right">
+    <button onclick="toggleProfile()" class="bg-yellow-400 text-black px-3 py-2 rounded hover:bg-yellow-300 transition">Profilo</button>
+    <div id="profileBox" class="hidden absolute right-0 mt-2 bg-black text-yellow-400 p-4 rounded shadow-lg w-64 text-xs">
+      <div id="profileInfo"></div>
+    </div>
+  </div>
+</div>
+
+<h1 class="text-3xl font-bold text-yellow-400 mb-5 text-center">EVENTO PRO</h1>
+
+<div id="loginBox" class="flex flex-col items-center justify-center h-[60vh] gap-3">
+<input id="staffName" placeholder="Nome Staff" class="p-3 rounded w-full max-w-xs text-black" />
+<select id="roleSelect" class="p-3 rounded w-full max-w-xs text-black">
+<option value="capo">Capo</option>
+<option value="pr">PR</option>
+</select>
+<input id="password" placeholder="Password" type="password" class="p-3 rounded w-full max-w-xs text-black" />
+<button onclick="login()" class="bg-yellow-400 text-black p-3 rounded w-full max-w-xs hover:bg-yellow-300 transition">Entra</button>
+</div>
+
+<div id="app" class="hidden">
+<h2 id="welcome" class="text-sm mb-3"></h2>
+<div id="message" class="text-green-400 text-sm mb-3 hidden"></div>
+
+<div id="home" class="section grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+<button onclick="show('guests')" class="bg-blue-600 p-4 rounded hover:bg-blue-500 transition w-full">Lista Ospiti</button>
+<button onclick="show('tables')" class="bg-purple-600 p-4 rounded hover:bg-purple-500 transition w-full">Tavoli</button>
+<button onclick="show('gifts')" class="bg-orange-500 p-4 rounded hover:bg-orange-400 transition w-full">Omaggi</button>
+<button id="approvalBtn" onclick="show('approvals')" class="bg-yellow-400 text-black p-4 rounded relative hover:bg-yellow-300 transition w-full">
+ Approvazioni
+ <span id="notif" class="absolute -top-2 -right-2 bg-black text-yellow-400 text-xs px-2 rounded-full">0</span>
+</button>
+<button onclick="show('approvedItems')" class="bg-green-500 p-4 rounded hover:bg-green-400 transition w-full">Tavoli/Omaggi Approvati</button>
+</div>
+
+<div id="stats" class="mb-4 text-xs"></div>
+
+<div id="guests" class="section hidden bg-black p-4 rounded-lg border border-yellow-400">
+<input id="g_nome" placeholder="Nome" class="w-full p-3 mb-2 rounded text-black" />
+<input id="g_cognome" placeholder="Cognome" class="w-full p-3 mb-2 rounded text-black" />
+<input id="g_eta" placeholder="Età" class="w-full p-3 mb-2 rounded text-black" />
+<input id="g_tel" placeholder="Telefono" class="w-full p-3 mb-2 rounded text-black" />
+<select id="g_sesso" class="w-full p-3 mb-2 rounded text-black">
+<option>Maschio</option>
+<option>Femmina</option>
+</select>
+<button onclick="addGuest()" class="bg-white text-blue-600 w-full p-3 rounded hover:bg-gray-200 transition">Aggiungi Ospite</button>
+<ul id="guestList" class="mt-3 text-sm"></ul>
+</div>
+
+<div id="tables" class="section hidden bg-black p-4 rounded-lg border border-yellow-400">
+<input id="t_nome" placeholder="Nome intestatario" class="w-full p-3 mb-2 rounded text-black" />
+<input id="t_cognome" placeholder="Cognome intestatario" class="w-full p-3 mb-2 rounded text-black" />
+<input id="t_nome_tavolo" placeholder="Nome Tavolo" class="w-full p-3 mb-2 rounded text-black" />
+<input id="t_persone" placeholder="Numero persone" class="w-full p-3 mb-2 rounded text-black" />
+<input id="t_bottiglie" placeholder="Bottiglie" class="w-full p-3 mb-2 rounded text-black" />
+<input id="t_extra" placeholder="Extra" class="w-full p-3 mb-2 rounded text-black" />
+<button onclick="addTable()" class="bg-white text-purple-600 w-full p-3 rounded hover:bg-gray-200 transition">Aggiungi Tavolo</button>
+<ul id="tableList" class="mt-3 text-sm"></ul>
+</div>
+
+<div id="gifts" class="section hidden bg-black p-4 rounded-lg border border-yellow-400">
+<input id="o_nome" placeholder="Nome" class="w-full p-3 mb-2 rounded text-black" />
+<input id="o_cognome" placeholder="Cognome" class="w-full p-3 mb-2 rounded text-black" />
+<input id="o_eta" placeholder="Età" class="w-full p-3 mb-2 rounded text-black" />
+<input id="o_tel" placeholder="Telefono" class="w-full p-3 mb-2 rounded text-black" />
+<select id="o_sesso" class="w-full p-3 mb-2 rounded text-black">
+<option>Maschio</option>
+<option>Femmina</option>
+</select>
+<button onclick="addGift()" class="bg-white text-orange-500 w-full p-3 rounded hover:bg-gray-200 transition">Aggiungi Omaggio</button>
+<ul id="giftList" class="mt-3 text-sm"></ul>
+</div>
+
+<div id="approvals" class="section hidden bg-black text-yellow-400 p-4 rounded-lg border border-yellow-400 text-sm">
+<h3 class="mb-3 font-bold">Richieste da Approvare</h3>
+<ul id="approvalList"></ul>
+</div>
+
+<div id="approvedItems" class="section hidden bg-black p-4 rounded-lg border border-yellow-400 text-sm">
+<h3 class="mb-3 font-bold">Tavoli/Omaggi Approvati</h3>
+<ul id="approvedList"></ul>
+</div>
+
+<script>
+let role, staff;
+let historyStack=[];
+let pending=[];
+let approvedItems=[];
+let userStats={};
+const users={ capo:"admin123", pr:"pr123" };
+
+function login(){
+ if(password.value===users[roleSelect.value]){
+  role=roleSelect.value;
+  staff=staffName.value||"Staff";
+  userStats[staff]={guests:0,tables:0,gifts:0};
+  loginBox.classList.add("hidden"); app.classList.remove("hidden");
+  welcome.innerText=`Benvenuto ${staff} (${role})`;
+  if(role==='pr') approvalBtn.style.display='none';
+  goHome(); renderAll();
+ }
+}
+
+function show(id){document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); historyStack.push(id);}
+function goHome(){document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden')); home.classList.remove('hidden');}
+function goBack(){historyStack.pop(); let last=historyStack.pop(); if(last) show(last); else goHome();}
+function toggleProfile(){profileBox.classList.toggle('hidden');}
+
+function addTable(){
+ let text=`${t_nome.value} ${t_cognome.value} | Tavolo: ${t_nome_tavolo.value}`;
+ if(role==='pr'){
+   pending.push({type:'table',text,by:staff,status:'In Attesa'});
+   showMessage('Tavolo aggiunto con successo!');
+ } else {
+   approvedItems.push({type:'table',text,by:staff,status:'Confermato'});
+ }
+ renderApprovals(); renderApproved();
+}
+
+function addGift(){
+ let text=`${o_nome.value} ${o_cognome.value}`;
+ if(role==='pr'){
+   pending.push({type:'gift',text,by:staff,status:'In Attesa'});
+   showMessage('Omaggio aggiunto con successo!');
+ } else {
+   approvedItems.push({type:'gift',text,by:staff,status:'Confermato'});
+ }
+ renderApprovals(); renderApproved();
+}
+
+function approve(i){
+ if(role!=='capo') return;
+ pending[i].status='Confermato';
+ approvedItems.push(pending[i]);
+ pending.splice(i,1);
+ renderApprovals(); renderApproved();
+}
+
+function removeApproved(i){
+ if(role!=='capo') return;
+ approvedItems.splice(i,1);
+ renderApproved();
+}
+
+function renderApprovals(){
+ approvalList.innerHTML='';
+ pending.forEach((item,i)=>{
+  let li=document.createElement('li');
+  li.className="flex justify-between items-center mb-1";
+  li.innerHTML=`<span>${item.text} | PR: ${item.by} | Stato: ${item.status}</span>${role==='capo'?` <button onclick=\"approve(${i})\" class=\"bg-yellow-400 text-black px-2 py-0.5 rounded\">OK</button>`:''}`;
+  approvalList.appendChild(li);
+ });
+ notif.innerText=pending.length;
+}
+
+function renderApproved(){
+ approvedList.innerHTML='';
+ approvedItems.forEach((item,i)=>{
+  let li=document.createElement('li');
+  li.className="flex justify-between items-center mb-1";
+  li.innerHTML=`<span>${item.text} | PR: ${item.by} | Stato: ${item.status}</span>${role==='capo'?` <button onclick=\"removeApproved(${i})\" class=\"bg-yellow-400 text-black px-2 py-0.5 rounded\">❌ Rimuovi</button>`:''}`;
+  approvedList.appendChild(li);
+ });
+}
+
+function showMessage(msg){
+ message.innerText=msg;
+ message.classList.remove('hidden');
+ setTimeout(()=>{message.classList.add('hidden'); message.innerText='';},2000);
+}
+
+function renderAll(){ renderApprovals(); renderApproved(); }
+</script>
+
+</body>
+</html>
